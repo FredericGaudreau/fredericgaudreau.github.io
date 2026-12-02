@@ -143,6 +143,9 @@
                   <button type="button" id="import-json-btn">
                     <i class="fas fa-upload" aria-hidden="true"></i> Restaurer (JSON)
                   </button>
+                  <button type="button" id="import-md-btn">
+                    <i class="fas fa-file-import" aria-hidden="true"></i> Importer un fichier (.md)
+                  </button>
                   <button type="button" id="copy-html-btn">
                     <i class="fas fa-code-branch" aria-hidden="true"></i> Copier le HTML rendu
                   </button>
@@ -226,6 +229,24 @@
             <button
               type="button"
               class="tool-btn"
+              data-format="liste-num"
+              aria-label="Liste numérotée"
+              title="Liste numérotée"
+            >
+              <i class="fas fa-list-ol" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="tool-btn"
+              data-format="tache"
+              aria-label="Tâche"
+              title="Case à cocher"
+            >
+              <i class="fas fa-square-check" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="tool-btn"
               data-format="citation"
               aria-label="Citation"
               title="Citation"
@@ -249,6 +270,24 @@
               title="Lien"
             >
               <i class="fas fa-link" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="tool-btn"
+              data-format="tableau"
+              aria-label="Tableau"
+              title="Tableau"
+            >
+              <i class="fas fa-table" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="tool-btn"
+              data-format="separateur"
+              aria-label="Séparateur"
+              title="Séparateur"
+            >
+              <i class="fas fa-minus" aria-hidden="true"></i>
             </button>
             <button
               type="button"
@@ -281,6 +320,7 @@
           <div class="statusbar">
             <span id="char-count">0 caractère</span>
             <span id="word-count">0 mot</span>
+            <span id="task-count"></span>
             <span id="read-time"></span>
             <span id="save-status" aria-live="polite"></span>
             <span id="note-dates" class="note-dates"></span>
@@ -290,6 +330,12 @@
     </main>
     <div id="footer"></div>
     <input type="file" id="import-notes-input" accept=".json,application/json" hidden />
+    <input
+      type="file"
+      id="import-md-input"
+      accept=".md,.markdown,.txt,text/markdown,text/plain"
+      hidden
+    />
     <script src="/src/js/index.js" defer></script>
     <script src="/src/js/markdown.js" defer></script>
     <script src="/src/js/notes.js" defer></script>

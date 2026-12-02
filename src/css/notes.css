@@ -393,6 +393,27 @@
   margin: 1.25rem 0;
 }
 
+.markdown-body table {
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #e2e8f0;
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background: #eff6ff;
+  font-weight: 600;
+}
+
 .markdown-body a {
   color: #2563eb;
 }

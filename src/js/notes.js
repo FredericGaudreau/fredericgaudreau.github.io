@@ -222,6 +222,10 @@ function renderNotesList() {
 
 function renderPreview() {
   previewEl.innerHTML = renderMarkdown(markdownInput.value);
+  previewEl.querySelectorAll('a[href^="http"]').forEach((a) => {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  });
 }
 
 function updateCounts() {
@@ -230,6 +234,12 @@ function updateCounts() {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   charCount.textContent = `${chars} caractère${chars > 1 ? "s" : ""}`;
   wordCount.textContent = `${words} mot${words > 1 ? "s" : ""}`;
+  const taskTotal = (text.match(/^\s*[-*]\s+\[.\]\s+/gm) || []).length;
+  const taskDone = (text.match(/^\s*[-*]\s+\[[xX]\]\s+/gm) || []).length;
+  const taskCount = $("task-count");
+  if (taskCount) {
+    taskCount.textContent = taskTotal ? `✓ ${taskDone}/${taskTotal} tâches` : "";
+  }
   if (readTime) {
     readTime.textContent =
       words > 0 ? `~${Math.max(1, Math.ceil(words / 200))} min de lecture` : "";
@@ -445,6 +455,35 @@ function exportNotesJSON() {
   setStatus("Sauvegarde téléchargée");
 }
 
+function importMarkdownFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const content = String(reader.result || "").substring(0, 100000);
+    if (!content.trim()) {
+      setStatus("Fichier vide", "error");
+      return;
+    }
+    if (linkedPoint) {
+      setStatus("Import impossible en mode lié", "error");
+      return;
+    }
+    const heading = content.match(/^#\s+(.+)$/m);
+    const baseTitle = (file.name || "").replace(/\.(md|markdown|txt)$/i, "");
+    const note = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      title: ((heading && heading[1]) || baseTitle || "").trim().substring(0, 120),
+      content,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    notes.push(note);
+    persist();
+    selectNote(note.id);
+    setStatus("Note importée");
+  };
+  reader.readAsText(file);
+}
+
 function importNotesJSON(file) {
   const reader = new FileReader();
   reader.onload = () => {
@@ -501,12 +540,32 @@ function applyFormat(type) {
   let cursorFrom = start;
   let cursorTo = start + replacement.length;
 
-  const blocks = { titre: "## ", liste: "- ", citation: "> " };
+  const blocks = { liste: "- ", citation: "> ", tache: "- [ ] ", "liste-num": "1. " };
   if (blocks[type]) {
     replaceFrom = lineStart;
     replacement = blocks[type] + value.slice(lineStart, end);
     cursorFrom = lineStart + blocks[type].length;
     cursorTo = start + blocks[type].length;
+  } else if (type === "titre") {
+    const heading = value.slice(lineStart, end).match(/^(#{1,6})\s+(.*)$/);
+    if (heading) {
+      const level = heading[1].length;
+      replacement = (level >= 3 ? "" : "#".repeat(level + 1) + " ") + heading[2];
+    } else {
+      replacement = `## ${value.slice(lineStart, end)}`;
+    }
+    replaceFrom = lineStart;
+    cursorFrom = lineStart + replacement.length;
+    cursorTo = cursorFrom;
+  } else if (type === "tableau") {
+    replacement =
+      "\n| Colonne 1 | Colonne 2 |\n| --------- | --------- |\n| Cellule   | Cellule   |\n";
+    cursorFrom = start + replacement.length;
+    cursorTo = cursorFrom;
+  } else if (type === "separateur") {
+    replacement = "\n---\n";
+    cursorFrom = start + replacement.length;
+    cursorTo = cursorFrom;
   } else if (type === "gras") {
     replacement = `**${selected || "gras"}**`;
     cursorFrom = start + 2;
@@ -540,8 +599,6 @@ function applyFormat(type) {
   scheduleSave();
 }
 
-defineFormatBar();
-
 function defineFormatBar() {
   formatBar.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-format]");
@@ -549,6 +606,8 @@ function defineFormatBar() {
     applyFormat(btn.dataset.format);
   });
 }
+
+defineFormatBar();
 
 function toggleFullscreen() {
   const icon = $("fullscreen-btn").querySelector("i");
@@ -602,6 +661,61 @@ previewEl.addEventListener("click", (e) => {
   renderPreview();
   updateCounts();
   scheduleSave();
+});
+
+function indentSelection(unindent) {
+  const value = markdownInput.value;
+  const start = markdownInput.selectionStart;
+  const end = markdownInput.selectionEnd;
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  let lineEnd = value.indexOf("\n", end);
+  if (lineEnd === -1) lineEnd = value.length;
+
+  const block = value.slice(lineStart, lineEnd);
+  const updated = unindent ? block.replace(/^ {1,2}/gm, "") : block.replace(/^/gm, "  ");
+  if (updated === block) return;
+
+  markdownInput.setRangeText(updated, lineStart, lineEnd, "end");
+  markdownInput.setSelectionRange(lineStart, lineStart + updated.length);
+  renderPreview();
+  scheduleSave();
+}
+
+function continueList() {
+  const value = markdownInput.value;
+  const start = markdownInput.selectionStart;
+  if (markdownInput.selectionEnd !== start) return false;
+
+  const codeFences = value.slice(0, start).match(/^\s*```/gm) || [];
+  if (codeFences.length % 2 === 1) return false;
+
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  const line = value.slice(lineStart, start);
+  const match = line.match(/^(\s*)([-*]|\d+)([.)])?\s+(.*)$/);
+  if (!match) return false;
+
+  const [, indent, marker, punct, content] = match;
+  if (!content.trim()) {
+    markdownInput.setRangeText("", lineStart, start, "end");
+  } else {
+    const next = /^\d+$/.test(marker) ? String(parseInt(marker, 10) + 1) : marker;
+    markdownInput.setRangeText(`\n${indent}${next}${punct || ""} `, start, start, "end");
+  }
+  renderPreview();
+  updateCounts();
+  scheduleSave();
+  return true;
+}
+
+markdownInput.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    indentSelection(e.shiftKey);
+    return;
+  }
+  if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+    if (continueList()) e.preventDefault();
+  }
 });
 
 titleInput.addEventListener("input", scheduleSave);
@@ -665,6 +779,10 @@ $("import-json-btn").addEventListener("click", () => {
   toggleExportMenu(false);
   importNotesInput.click();
 });
+$("import-md-btn").addEventListener("click", () => {
+  toggleExportMenu(false);
+  $("import-md-input").click();
+});
 $("copy-html-btn").addEventListener("click", () => {
   toggleExportMenu(false);
   copyRenderedHtml();
@@ -678,6 +796,12 @@ importNotesInput.addEventListener("change", () => {
   const file = importNotesInput.files?.[0];
   importNotesInput.value = "";
   if (file) importNotesJSON(file);
+});
+const importMdInput = $("import-md-input");
+importMdInput.addEventListener("change", () => {
+  const file = importMdInput.files?.[0];
+  importMdInput.value = "";
+  if (file) importMarkdownFile(file);
 });
 
 if (notesSearch) {

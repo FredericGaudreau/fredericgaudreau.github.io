@@ -696,6 +696,27 @@ body {
   margin-top: 0;
 }
 
+.popup-note-content table {
+  margin: 0.4rem 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+
+.popup-note-content th,
+.popup-note-content td {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+.popup-note-content th {
+  font-weight: 600;
+  background: rgba(37, 99, 235, 0.08);
+}
+
 .popup-note-content > :last-child {
   margin-bottom: 0.25rem;
 }

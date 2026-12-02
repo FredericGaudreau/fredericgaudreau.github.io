@@ -33,6 +33,14 @@ const cases = [
     '<pre><code class="language-js">const x = &#39;<b>&#39;;</code></pre>',
   ],
   ["L1\nL2", "<p>L1<br />L2</p>"],
+  [
+    "| a | b |\n| --- | --- |\n| 1 | 2 |",
+    "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>",
+  ],
+  [
+    "| Nom | Lien |\n| --- | --- |\n| Site | [exemple](https://exemple.com) |",
+    '<table><thead><tr><th>Nom</th><th>Lien</th></tr></thead><tbody><tr><td>Site</td><td><a href="https://exemple.com" rel="noopener noreferrer">exemple</a></td></tr></tbody></table>',
+  ],
 ];
 
 const escapedScript = renderMarkdown("<script>alert(1)</script>");
