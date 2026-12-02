@@ -18,6 +18,7 @@ const PRECACHE_URLS = [
   "/manifest.webmanifest",
   "/src/css/style.css",
   "/src/css/notes.css",
+  "/src/css/map.css",
   "/src/js/index.js",
   "/src/js/markdown.js",
   "/src/js/map.js",

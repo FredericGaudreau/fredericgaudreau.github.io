@@ -1862,7 +1862,37 @@ function updateRoutingSelects() {
   });
 }
 
-function calculateRoute() {
+let routingResourcesPromise = null;
+
+const ROUTING_RESOURCES = {
+  css: "https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css",
+  js: "https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js",
+};
+
+function loadRoutingResources() {
+  if (window.L?.Routing) return Promise.resolve();
+  if (!routingResourcesPromise) {
+    routingResourcesPromise = new Promise((resolve, reject) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = ROUTING_RESOURCES.css;
+      document.head.appendChild(css);
+
+      const script = document.createElement("script");
+      script.src = ROUTING_RESOURCES.js;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        routingResourcesPromise = null;
+        script.remove();
+        reject(new Error("Chargement de Leaflet Routing Machine impossible"));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return routingResourcesPromise;
+}
+
+async function calculateRoute() {
   const startVal = routingStart.value;
   const endVal = routingEnd.value;
 
@@ -1874,6 +1904,16 @@ function calculateRoute() {
   if (startVal === endVal) {
     showToast("Le départ et la destination ne peuvent pas être identiques", "error");
     return;
+  }
+
+  if (!window.L?.Routing) {
+    try {
+      await loadRoutingResources();
+    } catch (error) {
+      console.warn(error);
+      showToast("Impossible de charger le calcul d'itinéraire", "error");
+      return;
+    }
   }
 
   const [startLat, startLng] = startVal.split(",").map(parseFloat);
