@@ -15,20 +15,21 @@
   --color-neutral-700: #3f3f46;
   --color-neutral-800: #27272a;
   --color-neutral-900: #000000;
-  
+
   /* Typographie */
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  
+  --font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
   /* Espacement */
   --space-sm: 0.75rem;
   --space-md: 1.25rem;
   --space-lg: 1.75rem;
   --space-xl: 2.5rem;
-  
+
   /* Bordures */
   --border-radius: 8px;
   --border-width: 1px;
-  
+
   /* Transitions */
   --transition: 150ms ease;
 }
@@ -106,7 +107,12 @@ main {
 /* ============================================
    Typographie
    ============================================ */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-weight: 700;
   line-height: 1.25;
   color: var(--color-neutral-900);
@@ -173,7 +179,8 @@ blockquote footer:before {
 }
 
 /* Listes */
-ul, ol {
+ul,
+ol {
   margin-bottom: var(--space-md);
   padding-left: var(--space-xl);
 }
@@ -411,7 +418,7 @@ textarea:focus-visible {
   :root {
     --border-width: 2px;
   }
-  
+
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -462,17 +469,17 @@ textarea:focus-visible {
   .no-print {
     display: none !important;
   }
-  
+
   body {
     background: white;
     color: black;
   }
-  
+
   main {
     max-width: 100%;
     padding: 0;
   }
-  
+
   a {
     color: var(--color-primary);
     text-decoration: underline;
