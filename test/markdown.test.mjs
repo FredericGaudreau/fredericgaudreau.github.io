@@ -73,7 +73,6 @@ assert.equal(stubs["note-title"].readOnly, true, "titre en lecture seule");
 assert.equal(stubs["new-note"].disabled, true, "nouvelle note désactivée");
 
 stubs["markdown-input"].value = "Note modifiée avec `code`";
-stubs["markdown-input"].value !== "Vue **superbe** au lever du jour.";
 saveCurrent();
 const updated = JSON.parse(storage.get("mapPoints"));
 assert.equal(updated[0].note, "Note modifiée avec `code`", "note écrite vers mapPoints");

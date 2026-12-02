@@ -31,16 +31,14 @@ function renderInline(text) {
 
   result = escapeHtml(result);
 
-  result = result.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => {
+  result = result.replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (m, alt, url) => {
     const safe = sanitizeUrl(url);
     return safe ? `<img src="${escapeAttr(safe)}" alt="${escapeAttr(alt)}" loading="lazy" />` : m;
   });
 
-  result = result.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
+  result = result.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (m, label, url) => {
     const safe = sanitizeUrl(url);
-    return safe
-      ? `<a href="${escapeAttr(safe)}" rel="noopener noreferrer">${label}</a>`
-      : `${label} (${escapeAttr(url)})`;
+    return safe ? `<a href="${escapeAttr(safe)}" rel="noopener noreferrer">${label}</a>` : label;
   });
 
   result = result.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");

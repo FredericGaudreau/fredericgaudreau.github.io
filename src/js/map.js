@@ -210,6 +210,23 @@ function restoreViewFromHash() {
   }
 }
 
+function openFormFromSharedLink() {
+  const params = new URLSearchParams(window.location.search);
+  const name = (params.get("name") || "").trim();
+  const text = (params.get("text") || "").trim();
+  const link = (params.get("link") || "").trim();
+  if (!name && !text && !link) return;
+
+  const { lat, lng } = map.getCenter();
+  if (previewMarker) previewMarker.remove();
+  previewMarker = L.marker([lat, lng]).addTo(map);
+  form.classList.add("visible");
+  nameInput.value = name || text || link;
+  nameInput.placeholder = `Nom du point (${formatCoords(lat, lng)})`;
+  nameInput.focus();
+  history.replaceState(null, "", window.location.pathname + window.location.hash);
+}
+
 function openPointFromHash() {
   const state = readHashState();
   if (!Number.isFinite(state.openLat) || !Number.isFinite(state.openLng)) {
@@ -2298,6 +2315,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadCollections();
   loadPoints();
   openPointFromHash();
+  openFormFromSharedLink();
   updateCollectionsUI();
   updateCollectionSelect();
   updateRoutingSelects();

@@ -20,7 +20,7 @@ const cases = [
     "[lien](https://exemple.com)",
     '<p><a href="https://exemple.com" rel="noopener noreferrer">lien</a></p>',
   ],
-  ["[piege](javascript:alert(1))", "<p>piege (javascript:alert(1))</p>"],
+  ["[piege](javascript:alert(1))", "<p>piege</p>"],
   ["<img src=x onerror=alert(1)>", "<p>&lt;img src=x onerror=alert(1)&gt;</p>"],
   ["`code` et **x", "<p><code>code</code> et **x</p>"],
   ["- a\n- b", "<ul><li>a</li><li>b</li></ul>"],

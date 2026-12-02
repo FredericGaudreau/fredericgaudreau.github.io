@@ -185,7 +185,7 @@ function isValidResponse(response) {
   return (
     response &&
     response.status === 200 &&
-    response.type === "basic" &&
+    (response.type === "basic" || response.type === "cors") &&
     !response.headers.get("Cache-Control")?.includes("no-store")
   );
 }
@@ -216,7 +216,6 @@ self.addEventListener("install", (event) => {
 
       // Passer à l'état waiting immédiatement
       await self.skipWaiting();
-      console.log("[SW] Installé et prêt à servir");
     })(),
   );
 });
@@ -235,7 +234,6 @@ self.addEventListener("activate", (event) => {
 
       // Prendre le contrôle des clients
       await self.clients.claim();
-      console.log("[SW] Activé et contrôle des clients pris");
     })(),
   );
 });

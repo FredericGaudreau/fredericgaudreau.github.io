@@ -18,6 +18,13 @@ Site statique personnel hébergé avec [GitHub Pages](https://pages.github.com/)
 - [Google Fonts](https://fonts.google.com/) — typographie (Outfit)
 - PWA : [manifest](manifest.webmanifest) + service worker ([`sw.js`](sw.js), pré-cache et mode hors ligne)
 
+## Intégrations PWA
+
+- **Partage système (share_target)** : depuis le menu « Partager » d'une application mobile,
+  titre/texte/URL sont transmis à `map.html` qui ouvre le formulaire d'ajout prérempli à la
+  position courante de la carte.
+- **Liens de notes** : `notes.html#point=<lat>,<lng>` ouvre la note liée à un point de la carte.
+
 ## Structure
 
 ```
