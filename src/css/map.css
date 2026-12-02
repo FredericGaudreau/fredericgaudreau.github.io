@@ -186,10 +186,6 @@ body {
   border-radius: 18px 18px 0 0;
 }
 
-#routing-panel .panel-header {
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-
 .points-action-btn {
   background: none;
   border: 0;
@@ -580,26 +576,6 @@ body {
   flex-shrink: 0;
 }
 
-.popup-footer {
-  display: flex;
-  gap: 0.25rem;
-  margin-top: 0.5rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--border);
-  padding-left: 0.45rem;
-  padding-right: 0.45rem;
-}
-
-.popup-route-btn {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.popup-route-btn:hover {
-  background: rgba(37, 99, 235, 0.08);
-}
-
 .popup-header-actions {
   display: flex;
   align-items: center;
@@ -917,15 +893,6 @@ body {
 }
 
 #locate-btn:hover {
-  background: var(--primary-dark);
-  transform: scale(1.1);
-}
-
-#routing-btn {
-  background: var(--primary);
-}
-
-#routing-btn:hover {
   background: var(--primary-dark);
   transform: scale(1.1);
 }
@@ -1542,75 +1509,6 @@ body {
   border-radius: 10px;
   min-width: 18px;
   text-align: center;
-}
-
-/* Panneau de routage */
-#routing-panel {
-  position: fixed;
-  left: 4.5rem;
-  bottom: 5rem;
-  background: var(--bg-glass);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(12px);
-  z-index: 1000;
-  min-width: 280px;
-}
-
-.routing-content {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.routing-content select,
-.routing-content button {
-  padding: 0.65rem 1rem;
-  border: 2px solid var(--border);
-  border-radius: 8px;
-  font: inherit;
-  font-size: 0.95rem;
-  transition: var(--transition);
-}
-
-.routing-content select {
-  background: white;
-  cursor: pointer;
-  color: var(--text-primary);
-}
-
-.routing-content select:hover,
-.routing-content select:focus {
-  border-color: var(--primary);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-#routing-calculate {
-  background: var(--primary);
-  color: white;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#routing-calculate:hover {
-  background: var(--primary-dark);
-  transform: translateY(-2px);
-}
-
-#routing-close {
-  background: var(--border);
-  color: var(--text-primary);
-  border: 2px solid var(--border);
-  cursor: pointer;
-}
-
-#routing-close:hover {
-  background: #cbd5e1;
-  border-color: #94a3b8;
 }
 
 /* Responsive */

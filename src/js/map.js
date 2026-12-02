@@ -171,7 +171,6 @@ const points = [];
 let collections = [];
 let currentCollectionFilter = null;
 let previewMarker = null;
-let routingControl = null;
 
 function readHashState() {
   const params = new URLSearchParams(window.location.hash.slice(1));
@@ -320,12 +319,6 @@ const importConfirm = $("import-confirm");
 const aboutModal = $("about-modal");
 const aboutClose = $("about-close");
 const aboutBtn = $("about-btn");
-const routingBtn = $("routing-btn");
-const routingPanel = $("routing-panel");
-const routingStart = $("routing-start");
-const routingEnd = $("routing-end");
-const routingCalculate = $("routing-calculate");
-const routingClose = $("routing-close");
 let pointEventsAttached = false;
 
 const debounce = (fn, delay) => {
@@ -988,11 +981,6 @@ function formatPopupContent(
             ${weather ? `<div class="info-item"><i class="fas fa-cloud-sun" aria-hidden="true"></i><strong>Météo:</strong> ${weather.emoji} ${weather.text} ${temp != null ? `(${temp}°C)` : ""}</div>` : ""}
             ${airHTML}
             ${noteHtml}
-            <div class="popup-footer">
-              <button class="popup-actions-btn popup-route-btn" data-lat="${point.lat}" data-lng="${point.lng}" title="Itinéraire vers ce point">
-                <i class="fas fa-route" aria-hidden="true"></i> Itinéraire
-              </button>
-            </div>
           </div>
         `;
 }
@@ -1194,7 +1182,6 @@ function updatePointsList() {
   attachPointEvents();
   updateCounter();
   updateCollectionsUI();
-  updateRoutingSelects();
 }
 
 function attachPointEvents() {
@@ -1355,29 +1342,6 @@ function attachPointEvents() {
     } else if (typeof map !== "undefined" && map && map.closePopup) {
       map.closePopup();
     }
-  });
-
-  // Délégation: préparer un itinéraire vers ce point depuis le popup
-  document.addEventListener("click", (e) => {
-    const routeBtn = e.target.closest(".popup-route-btn");
-    if (!routeBtn) return;
-
-    const lat = parseFloat(routeBtn.dataset.lat);
-    const lng = parseFloat(routeBtn.dataset.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-    updateRoutingSelects();
-    const target = points.find(
-      (pt) => pt.lat.toFixed(5) === lat.toFixed(5) && pt.lng.toFixed(5) === lng.toFixed(5),
-    );
-    if (!target) {
-      showToast("Ce point ne peut pas servir de destination", "error");
-      return;
-    }
-
-    routingEnd.value = `${target.lat},${target.lng}`;
-    routingPanel.style.display = "block";
-    showToast(`Destination : ${target.name || "point"}`, "success");
   });
 
   // Délégation: copier les coordonnées depuis le popup
@@ -1845,159 +1809,6 @@ function createMarker(lat, lng, name, collectionId = null, note = "") {
     });
 }
 
-function updateRoutingSelects() {
-  routingStart.innerHTML = '<option value="">Sélectionner le point de départ...</option>';
-  routingEnd.innerHTML = '<option value="">Sélectionner la destination...</option>';
-
-  points.forEach((point, index) => {
-    const optStart = document.createElement("option");
-    optStart.value = `${point.lat},${point.lng}`;
-    optStart.textContent = `${escapeHtml(point.name)} (${formatCoords(point.lat, point.lng)})`;
-    routingStart.appendChild(optStart);
-
-    const optEnd = document.createElement("option");
-    optEnd.value = `${point.lat},${point.lng}`;
-    optEnd.textContent = `${escapeHtml(point.name)} (${formatCoords(point.lat, point.lng)})`;
-    routingEnd.appendChild(optEnd);
-  });
-}
-
-let routingResourcesPromise = null;
-
-const ROUTING_RESOURCES = {
-  css: "https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css",
-  js: "https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js",
-};
-
-function loadRoutingResources() {
-  if (window.L?.Routing) return Promise.resolve();
-  if (!routingResourcesPromise) {
-    routingResourcesPromise = new Promise((resolve, reject) => {
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = ROUTING_RESOURCES.css;
-      document.head.appendChild(css);
-
-      const script = document.createElement("script");
-      script.src = ROUTING_RESOURCES.js;
-      script.onload = () => resolve();
-      script.onerror = () => {
-        routingResourcesPromise = null;
-        script.remove();
-        reject(new Error("Chargement de Leaflet Routing Machine impossible"));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return routingResourcesPromise;
-}
-
-async function calculateRoute() {
-  const startVal = routingStart.value;
-  const endVal = routingEnd.value;
-
-  if (!startVal || !endVal) {
-    showToast("Sélectionnez le point de départ et la destination", "error");
-    return;
-  }
-
-  if (startVal === endVal) {
-    showToast("Le départ et la destination ne peuvent pas être identiques", "error");
-    return;
-  }
-
-  if (!window.L?.Routing) {
-    try {
-      await loadRoutingResources();
-    } catch (error) {
-      console.warn(error);
-      showToast("Impossible de charger le calcul d'itinéraire", "error");
-      return;
-    }
-  }
-
-  const [startLat, startLng] = startVal.split(",").map(parseFloat);
-  const [endLat, endLng] = endVal.split(",").map(parseFloat);
-
-  // Supprimer l'itinéraire précédent s'il existe
-  if (routingControl) {
-    map.removeControl(routingControl);
-  }
-
-  // Créer un nouvel itinéraire
-  routingControl = L.Routing.control({
-    waypoints: [L.latLng(startLat, startLng), L.latLng(endLat, endLng)],
-    routeWhileDragging: true,
-    showAlternatives: false,
-    language: "fr",
-    position: "bottomright",
-    lineOptions: {
-      styles: [
-        {
-          color: "#2563eb",
-          opacity: 0.8,
-          weight: 5,
-          lineCap: "round",
-          lineJoin: "round",
-          dashArray: "none",
-        },
-      ],
-    },
-    altLineOptions: {
-      styles: [
-        {
-          color: "#ccc",
-          opacity: 0.8,
-          weight: 4,
-        },
-      ],
-    },
-    createMarker: function (i, wp) {
-      const colors = ["🟢", "🔴"];
-      return L.marker(wp.latLng, {
-        draggable: false,
-        title: i === 0 ? "Départ" : "Destination",
-      }).bindPopup(colors[i] + " " + (i === 0 ? "Départ" : "Destination"));
-    },
-  }).addTo(map);
-
-  // Ajouter un bouton de fermeture au panneau d'instructions
-  setTimeout(() => {
-    const routingContainer = document.querySelector(".leaflet-routing-container-hideable");
-    if (routingContainer) {
-      // Créer le bouton de fermeture
-      const closeButton = document.createElement("button");
-      closeButton.innerHTML = "✕";
-      closeButton.className = "routing-close-btn";
-      closeButton.title = "Fermer les instructions";
-      closeButton.onclick = clearRoute;
-
-      // Ajouter le bouton au panneau
-      routingContainer.style.position = "relative";
-      routingContainer.appendChild(closeButton);
-    }
-  }, 100);
-
-  // Forcer la langue française pour les instructions
-  if (routingControl && routingControl._router) {
-    routingControl._router.options.language = "fr";
-    routingControl._router.options.units = "metric";
-  }
-
-  routingPanel.style.display = "none";
-  showToast("Itinéraire calculé", "success");
-}
-
-function clearRoute() {
-  if (routingControl) {
-    map.removeControl(routingControl);
-    routingControl = null;
-  }
-  routingPanel.style.display = "none";
-  routingStart.value = "";
-  routingEnd.value = "";
-}
-
 // Event listener pour la recherche et le tri des points
 searchInput.addEventListener("input", debounce(filterPoints, 150));
 sortPointsSelect?.addEventListener("change", updatePointsList);
@@ -2006,15 +1817,6 @@ sortPointsSelect?.addEventListener("change", updatePointsList);
 $("export-btn").addEventListener("click", exportPoints);
 $("import-btn").addEventListener("click", importPoints);
 $("import-file-input").addEventListener("change", handleFileImport);
-
-// Event listener pour le routage
-routingBtn.addEventListener("click", () => {
-  updateRoutingSelects();
-  routingPanel.style.display = routingPanel.style.display === "none" ? "block" : "none";
-});
-
-routingCalculate.addEventListener("click", calculateRoute);
-routingClose.addEventListener("click", clearRoute);
 
 // Event listener pour la recherche d'adresses Nominatim
 addressSearchInput.addEventListener("input", debounce(searchAddress, 250));
@@ -2347,7 +2149,6 @@ window.addEventListener("storage", (e) => {
   updatePointsList();
   updateCollectionSelect();
   updateCollectionsUI();
-  updateRoutingSelects();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -2358,7 +2159,6 @@ document.addEventListener("DOMContentLoaded", () => {
   openFormFromSharedLink();
   updateCollectionsUI();
   updateCollectionSelect();
-  updateRoutingSelects();
   updateNetworkStatus();
 });
 

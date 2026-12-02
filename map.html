@@ -6,7 +6,7 @@
     <meta name="description" content="Carte avec météo et informations géographiques." />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: https:; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://nominatim.openstreetmap.org https://api.open-meteo.com https://air-quality-api.open-meteo.com https://api.open-elevation.com https://server.arcgisonline.com https://tile.opentopomap.org https://router.project-osrm.org;"
+      content="default-src 'self'; script-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: https:; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://nominatim.openstreetmap.org https://api.open-meteo.com https://air-quality-api.open-meteo.com https://api.open-elevation.com https://server.arcgisonline.com https://tile.opentopomap.org;"
     />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
@@ -28,7 +28,6 @@
     <link rel="dns-prefetch" href="https://c.tile.openstreetmap.org" />
     <link rel="dns-prefetch" href="https://nominatim.openstreetmap.org" />
     <link rel="dns-prefetch" href="https://api.open-meteo.com" />
-    <link rel="dns-prefetch" href="https://router.project-osrm.org" />
     <link
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap"
       rel="stylesheet"
@@ -262,7 +261,7 @@
             <li>Organiser les points en collections avec couleurs</li>
             <li>Voir les informations locales (météo, altitude, qualité de l'air)</li>
             <li>Notes en Markdown reliées aux points</li>
-            <li>Itinéraires, partage et export JSON/CSV/Markdown</li>
+            <li>Partage et export JSON/CSV/Markdown</li>
           </ul>
           <p class="about-modal-note">
             Les points et les notes sont sauvegardés dans votre navigateur seulement — aucune donnée
@@ -347,14 +346,6 @@
           <i class="fas fa-location-arrow"></i>
         </button>
         <button
-          id="routing-btn"
-          class="round-btn"
-          title="Calculer un itinéraire"
-          aria-label="Calculer un itinéraire"
-        >
-          <i class="fas fa-road"></i>
-        </button>
-        <button
           id="network-status"
           class="round-btn"
           title="Statut de la connexion"
@@ -363,21 +354,6 @@
         >
           <i class="fas fa-wifi"></i>
         </button>
-      </div>
-
-      <!-- Panneau de routage -->
-      <div id="routing-panel" style="display: none">
-        <h3 class="panel-header">Itinéraire</h3>
-        <div class="routing-content">
-          <select id="routing-start">
-            <option value="">Sélectionner le point de départ...</option>
-          </select>
-          <select id="routing-end">
-            <option value="">Sélectionner la destination...</option>
-          </select>
-          <button id="routing-calculate">Calculer</button>
-          <button id="routing-close">Annuler</button>
-        </div>
       </div>
 
       <button id="toggle-points" class="round-btn" aria-label="Afficher les points">
