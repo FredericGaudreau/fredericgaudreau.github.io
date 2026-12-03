@@ -36,19 +36,12 @@
     "preferred_width": 400
   },
   "display_override": ["window-controls-overlay", "standalone", "browser"],
-  "protocol_handlers": [
-    {
-      "protocol": "web+fgtools",
-      "url": "/map.html?import=%s"
-    }
-  ],
   "share_target": {
     "action": "/map.html",
-    "method": "POST",
-    "enctype": "multipart/form-data",
+    "method": "GET",
     "params": {
       "title": "name",
-      "text": "description",
+      "text": "text",
       "url": "link"
     }
   }

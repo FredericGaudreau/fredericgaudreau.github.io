@@ -1,7 +1,7 @@
 "use strict";
 
 function escapeHtml(str) {
-  return str.replace(
+  return String(str).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
@@ -31,16 +31,14 @@ function renderInline(text) {
 
   result = escapeHtml(result);
 
-  result = result.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => {
+  result = result.replace(/!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (m, alt, url) => {
     const safe = sanitizeUrl(url);
     return safe ? `<img src="${escapeAttr(safe)}" alt="${escapeAttr(alt)}" loading="lazy" />` : m;
   });
 
-  result = result.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
+  result = result.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (m, label, url) => {
     const safe = sanitizeUrl(url);
-    return safe
-      ? `<a href="${escapeAttr(safe)}" rel="noopener noreferrer">${label}</a>`
-      : `${label} (${escapeAttr(url)})`;
+    return safe ? `<a href="${escapeAttr(safe)}" rel="noopener noreferrer">${label}</a>` : label;
   });
 
   result = result.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -50,6 +48,15 @@ function renderInline(text) {
   result = result.replace(/\u0000C(\d+)\u0000/g, (m, i) => codeSpans[i]);
 
   return result;
+}
+
+function splitTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
 }
 
 function renderMarkdown(src) {
@@ -65,6 +72,12 @@ function renderMarkdown(src) {
     /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line) ||
     /^\s*>\s?/.test(line) ||
     isListStart(line);
+
+  const isTableStart = (idx) =>
+    idx + 1 < lines.length &&
+    lines[idx].includes("|") &&
+    !/^\s*```/.test(lines[idx]) &&
+    /^\s*\|?\s*:?-{2,}[\s:|-]*\|?\s*$/.test(lines[idx + 1]);
 
   while (i < lines.length) {
     const line = lines[i];
@@ -154,8 +167,36 @@ function renderMarkdown(src) {
       continue;
     }
 
+    if (isTableStart(i)) {
+      const headerCells = splitTableRow(lines[i]);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /\|/.test(lines[i]) && !/^\s*$/.test(lines[i])) {
+        rows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      const head = `<thead><tr>${headerCells
+        .map((cell) => `<th>${renderInline(cell)}</th>`)
+        .join("")}</tr></thead>`;
+      const body = `<tbody>${rows
+        .map(
+          (row) =>
+            `<tr>${headerCells
+              .map((_, col) => `<td>${renderInline(row[col] || "")}</td>`)
+              .join("")}</tr>`,
+        )
+        .join("")}</tbody>`;
+      out.push(`<table>${head}${body}</table>`);
+      continue;
+    }
+
     const para = [];
-    while (i < lines.length && !/^\s*$/.test(lines[i]) && !isBlockStart(lines[i])) {
+    while (
+      i < lines.length &&
+      !/^\s*$/.test(lines[i]) &&
+      !isBlockStart(lines[i]) &&
+      !isTableStart(i)
+    ) {
       para.push(renderInline(lines[i]));
       i += 1;
     }

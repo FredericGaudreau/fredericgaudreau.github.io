@@ -3,45 +3,45 @@
  * Gère le cache des ressources pour une expérience hors ligne optimale
  */
 
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = "v5";
 const CACHE_NAME = `site-cache-${CACHE_VERSION}`;
 
 // Ressources à précacher
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/map.html',
-  '/carte.html',
-  '/apropos.html',
-  '/notes.html',
-  '/404.html',
-  '/manifest.webmanifest',
-  '/src/css/style.css',
-  '/src/css/notes.css',
-  '/src/js/index.js',
-  '/src/js/markdown.js',
-  '/src/js/map.js',
-  '/src/js/notes.js',
-  '/src/components/header.html',
-  '/src/components/footer.html',
-  '/src/images/favicon.png',
-  '/src/images/favicon.svg',
+  "/",
+  "/index.html",
+  "/map.html",
+  "/apropos.html",
+  "/notes.html",
+  "/404.html",
+  "/manifest.webmanifest",
+  "/src/css/style.css",
+  "/src/css/notes.css",
+  "/src/css/map.css",
+  "/src/js/index.js",
+  "/src/js/markdown.js",
+  "/src/js/map.js",
+  "/src/js/notes.js",
+  "/src/components/header.html",
+  "/src/components/footer.html",
+  "/src/images/favicon.png",
+  "/src/images/favicon.svg",
 ];
 
 // Ressources externes à mettre en cache (si disponibles)
 const EXTERNAL_RESOURCES = [
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+  "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+  "https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap",
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
 ];
 
 // Stratégie: Network First, Cache Fallback
-const NETWORK_FIRST = 'network-first';
+const NETWORK_FIRST = "network-first";
 // Stratégie: Cache First, Network Fallback
-const CACHE_FIRST = 'cache-first';
+const CACHE_FIRST = "cache-first";
 // Stratégie: Cache Only
-const CACHE_ONLY = 'cache-only';
+const CACHE_ONLY = "cache-only";
 
 // Configuration des stratégies par type de fichier
 const STRATEGIES = {
@@ -63,17 +63,17 @@ const STRATEGIES = {
  */
 function getStrategy(url) {
   const path = url.pathname.toLowerCase();
-  
-  if (path.endsWith('.html') || path === '/') return STRATEGIES.html;
-  if (path.endsWith('.css')) return STRATEGIES.css;
-  if (path.endsWith('.js')) return STRATEGIES.js;
-  if (path.endsWith('.png')) return STRATEGIES.png;
-  if (path.endsWith('.svg')) return STRATEGIES.svg;
-  if (path.endsWith('.jpg') || path.endsWith('.jpeg')) return STRATEGIES.jpg;
-  if (path.endsWith('.gif')) return STRATEGIES.gif;
-  if (path.endsWith('.ico')) return STRATEGIES.ico;
-  if (path.endsWith('.json')) return STRATEGIES.json;
-  
+
+  if (path.endsWith(".html") || path === "/") return STRATEGIES.html;
+  if (path.endsWith(".css")) return STRATEGIES.css;
+  if (path.endsWith(".js")) return STRATEGIES.js;
+  if (path.endsWith(".png")) return STRATEGIES.png;
+  if (path.endsWith(".svg")) return STRATEGIES.svg;
+  if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return STRATEGIES.jpg;
+  if (path.endsWith(".gif")) return STRATEGIES.gif;
+  if (path.endsWith(".ico")) return STRATEGIES.ico;
+  if (path.endsWith(".json")) return STRATEGIES.json;
+
   return STRATEGIES.default;
 }
 
@@ -83,17 +83,17 @@ function getStrategy(url) {
 async function handleRequest(event, strategy) {
   const { request } = event;
   const url = new URL(request.url);
-  
+
   switch (strategy) {
     case CACHE_FIRST:
       return handleCacheFirst(request, url);
-    
+
     case NETWORK_FIRST:
       return handleNetworkFirst(request, url);
-    
+
     case CACHE_ONLY:
       return handleCacheOnly(request);
-    
+
     default:
       return handleNetworkFirst(request, url);
   }
@@ -104,13 +104,13 @@ async function handleRequest(event, strategy) {
  */
 async function handleCacheFirst(request, url) {
   const cached = await caches.match(request);
-  
+
   if (cached) {
     // Mettre à jour le cache en arrière-plan
     updateCacheInBackground(request, url);
     return cached;
   }
-  
+
   // Si pas en cache, aller sur le réseau
   return fetchWithFallback(request, url);
 }
@@ -121,18 +121,18 @@ async function handleCacheFirst(request, url) {
 async function handleNetworkFirst(request, url) {
   try {
     const response = await fetch(request);
-    
+
     // Si la réponse est valide, la mettre en cache
     if (isValidResponse(response)) {
       const clone = response.clone();
-      await caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+      await caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
     }
-    
+
     return response;
   } catch (error) {
     // Si le réseau échoue, retourner la version en cache
     const cached = await caches.match(request);
-    return cached || await caches.match('/404.html');
+    return cached || (await caches.match("/404.html"));
   }
 }
 
@@ -165,16 +165,16 @@ async function updateCacheInBackground(request, url) {
 async function fetchWithFallback(request, url) {
   try {
     const response = await fetch(request);
-    
+
     if (isValidResponse(response)) {
       const clone = response.clone();
-      await caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+      await caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
     }
-    
+
     return response;
   } catch (error) {
     const cached = await caches.match(request);
-    return cached || await caches.match('/404.html');
+    return cached || (await caches.match("/404.html"));
   }
 }
 
@@ -182,97 +182,95 @@ async function fetchWithFallback(request, url) {
  * Vérifie si une réponse est valide pour le cache
  */
 function isValidResponse(response) {
-  return response && 
-         response.status === 200 && 
-         response.type === 'basic' &&
-         !response.headers.get('Cache-Control')?.includes('no-store');
-}
-
-/**
- * Est-ce une requête de navigation ?
- */
-function isNavigationRequest(request) {
-  return request.mode === 'navigate' || 
-         (request.method === 'GET' && request.headers.get('Accept')?.includes('text/html'));
+  return (
+    response &&
+    response.status === 200 &&
+    (response.type === "basic" || response.type === "cors") &&
+    !response.headers.get("Cache-Control")?.includes("no-store")
+  );
 }
 
 /**
  * Installation du Service Worker
  */
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      
+
       // Précacher les ressources principales
       await Promise.allSettled(
-        PRECACHE_URLS.map(url => cache.add(new Request(url, { cache: 'reload' })))
+        PRECACHE_URLS.map((url) => cache.add(new Request(url, { cache: "reload" }))),
       );
-      
+
       // Précacher les ressources externes si possible
       await Promise.allSettled(
-        EXTERNAL_RESOURCES.map(url => 
-          fetch(url).then(response => {
+        EXTERNAL_RESOURCES.map((url) =>
+          fetch(url).then((response) => {
             if (isValidResponse(response)) {
               return cache.put(url, response);
             }
-          })
-        )
+          }),
+        ),
       );
-      
+
       // Passer à l'état waiting immédiatement
       await self.skipWaiting();
-      console.log('[SW] Installé et prêt à servir');
-    })()
+    })(),
   );
 });
 
 /**
  * Activation du Service Worker
  */
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       // Supprimer les anciens caches
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter(key => !key.includes(CACHE_VERSION))
-            .map(key => caches.delete(key))
+        keys.filter((key) => !key.includes(CACHE_VERSION)).map((key) => caches.delete(key)),
       );
-      
+
       // Prendre le contrôle des clients
       await self.clients.claim();
-      console.log('[SW] Activé et contrôle des clients pris');
-    })()
+    })(),
   );
 });
 
 /**
  * Interception des requêtes
  */
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  
+
   // Ignorer les requêtes non-GET
-  if (request.method !== 'GET') return;
-  
+  if (request.method !== "GET") return;
+
   // Ignorer les requêtes cross-origin (sauf pour les CDN autorisés)
   const allowedCDNs = [
-    'cdnjs.cloudflare.com',
-    'fonts.googleapis.com',
-    'fonts.gstatic.com',
-    'unpkg.com',
-    'tile.openstreetmap.org',
-    'tile.opentopomap.org',
-    'server.arcgisonline.com',
+    "cdnjs.cloudflare.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "unpkg.com",
+    "tile.openstreetmap.org",
+    "tile.opentopomap.org",
+    "tile-cyclosm.openstreetmap.fr",
+    "tile.waymarkedtrails.org",
+    "tiles.openrailwaymap.org",
+    "www.opensnowmap.org",
+    "tiles.openseamap.org",
+    "server.arcgisonline.com",
   ];
-  
-  if (url.origin !== self.location.origin && 
-      !allowedCDNs.some(cdn => url.hostname.includes(cdn))) {
+
+  if (
+    url.origin !== self.location.origin &&
+    !allowedCDNs.some((cdn) => url.hostname.includes(cdn))
+  ) {
     return;
   }
-  
+
   // Gérer la requête avec la stratégie appropriée
   const strategy = getStrategy(url);
   event.respondWith(handleRequest(event, strategy));
@@ -281,16 +279,14 @@ self.addEventListener('fetch', (event) => {
 /**
  * Gestion des messages
  */
-self.addEventListener('message', (event) => {
-  if (event.data.type === 'SKIP_WAITING') {
+self.addEventListener("message", (event) => {
+  if (event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
   }
-  
-  if (event.data.type === 'CLEAR_CACHE') {
+
+  if (event.data.type === "CLEAR_CACHE") {
     event.waitUntil(
-      caches.keys().then(keys => 
-        Promise.all(keys.map(key => caches.delete(key)))
-      )
+      caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))),
     );
   }
 });
@@ -298,6 +294,6 @@ self.addEventListener('message', (event) => {
 /**
  * Écouteur pour les erreurs
  */
-self.addEventListener('error', (error) => {
-  console.error('[SW] Erreur:', error);
+self.addEventListener("error", (error) => {
+  console.error("[SW] Erreur:", error);
 });

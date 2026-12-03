@@ -164,14 +164,58 @@ const baseLayers = {
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     { maxZoom: 19 },
   ),
+  Vélo: L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", {
+    maxZoom: 20,
+    attribution: "© CyclOSM | © OpenStreetMap contributors",
+  }),
 };
-L.control.layers(baseLayers, null, { position: "bottomright" }).addTo(map);
+
+const overlayLayers = {
+  "Relief ombré": L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "Tuiles © Esri", opacity: 0.6 },
+  ),
+  Randonnée: L.tileLayer("https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© waymarkedtrails.org (CC BY-SA 3.0) | © OpenStreetMap contributors",
+    opacity: 0.8,
+  }),
+  Cyclisme: L.tileLayer("https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© waymarkedtrails.org (CC BY-SA 3.0) | © OpenStreetMap contributors",
+    opacity: 0.8,
+  }),
+  Trains: L.tileLayer("https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "© OpenRailwayMap | © OpenStreetMap contributors",
+    opacity: 0.85,
+  }),
+  Ski: L.tileLayer("https://www.opensnowmap.org/pistes/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© OpenSnowMap.org | © OpenStreetMap contributors",
+    opacity: 0.8,
+  }),
+  Nautique: L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© OpenSeaMap | © OpenStreetMap contributors",
+    opacity: 0.9,
+  }),
+};
+L.control.layers(baseLayers, overlayLayers, { position: "bottomright" }).addTo(map);
+L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
+
+const cursorCoords = document.getElementById("cursor-coords");
+map.on("mousemove", (e) => {
+  if (cursorCoords) cursorCoords.textContent = formatCoords(e.latlng.lat, e.latlng.lng);
+});
+map.on("mouseout", () => {
+  if (cursorCoords) cursorCoords.textContent = "";
+});
 
 const points = [];
 let collections = [];
 let currentCollectionFilter = null;
 let previewMarker = null;
-let routingControl = null;
 
 function readHashState() {
   const params = new URLSearchParams(window.location.hash.slice(1));
@@ -208,6 +252,23 @@ function restoreViewFromHash() {
       Number.isFinite(state.zoom) ? state.zoom : CONFIG.defaultZoom,
     );
   }
+}
+
+function openFormFromSharedLink() {
+  const params = new URLSearchParams(window.location.search);
+  const name = (params.get("name") || "").trim();
+  const text = (params.get("text") || "").trim();
+  const link = (params.get("link") || "").trim();
+  if (!name && !text && !link) return;
+
+  const { lat, lng } = map.getCenter();
+  if (previewMarker) previewMarker.remove();
+  previewMarker = L.marker([lat, lng]).addTo(map);
+  form.classList.add("visible");
+  nameInput.value = name || text || link;
+  nameInput.placeholder = `Nom du point (${formatCoords(lat, lng)})`;
+  nameInput.focus();
+  history.replaceState(null, "", window.location.pathname + window.location.hash);
 }
 
 function openPointFromHash() {
@@ -303,12 +364,6 @@ const importConfirm = $("import-confirm");
 const aboutModal = $("about-modal");
 const aboutClose = $("about-close");
 const aboutBtn = $("about-btn");
-const routingBtn = $("routing-btn");
-const routingPanel = $("routing-panel");
-const routingStart = $("routing-start");
-const routingEnd = $("routing-end");
-const routingCalculate = $("routing-calculate");
-const routingClose = $("routing-close");
 let pointEventsAttached = false;
 
 const debounce = (fn, delay) => {
@@ -801,7 +856,7 @@ async function fetchData(url, cacheKey, validator) {
 
 const getWeatherData = (lat, lng) =>
   fetchData(
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=sunrise,sunset&timezone=auto`,
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=sunrise,sunset,weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=4&timezone=auto`,
     `weather_${lat.toFixed(4)}_${lng.toFixed(4)}`,
     (d) => validateData(d, ["current_weather"]),
   );
@@ -840,23 +895,67 @@ function renderWeather(data) {
   const sunrise = data.daily?.sunrise?.[0] ? formatTime(data.daily.sunrise[0]) : "N/A";
   const sunset = data.daily?.sunset?.[0] ? formatTime(data.daily.sunset[0]) : "N/A";
 
+  const localTime = Number.isFinite(data.utc_offset_seconds)
+    ? new Date(Date.now() + data.utc_offset_seconds * 1000).toLocaleTimeString("fr-CA", {
+        timeZone: "UTC",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+
+  const daily = data.daily;
+  const todayParts = [
+    Number.isFinite(daily?.temperature_2m_max?.[0])
+      ? `max ${Math.round(daily.temperature_2m_max[0])}°`
+      : null,
+    Number.isFinite(daily?.temperature_2m_min?.[0])
+      ? `min ${Math.round(daily.temperature_2m_min[0])}°`
+      : null,
+    Number.isFinite(daily?.precipitation_sum?.[0])
+      ? `${daily.precipitation_sum[0]} mm de pluie`
+      : null,
+  ].filter(Boolean);
+  const todayLine = todayParts.length
+    ? `<div class="info-item"><i class="fas fa-temperature-half"></i><strong>Aujourd'hui:</strong> ${escapeHtml(todayParts.join(" · "))}</div>`
+    : "";
+
+  const forecast =
+    daily?.time?.length > 1
+      ? `<div class="forecast-row">${daily.time
+          .slice(1, 4)
+          .map((day, idx) => {
+            const i = idx + 1;
+            const weekday = new Date(`${day}T12:00:00`).toLocaleDateString("fr-CA", {
+              weekday: "short",
+            });
+            const dayWeather = getWeather(daily.weathercode?.[i]);
+            const max = daily.temperature_2m_max?.[i];
+            const min = daily.temperature_2m_min?.[i];
+            return `<div class="forecast-day"><span class="forecast-weekday">${escapeHtml(weekday)}</span><span class="forecast-emoji">${dayWeather.emoji}</span><span class="forecast-temp">${Number.isFinite(max) ? `${escapeHtml(Math.round(max))}°` : "–"} / ${Number.isFinite(min) ? `${escapeHtml(Math.round(min))}°` : "–"}</span></div>`;
+          })
+          .join("")}</div>`
+      : "";
+
   return `
-          <div class="weather-badge">${weather.emoji} ${w.temperature}°C</div>
+          <div class="weather-badge">${weather.emoji} ${escapeHtml(w.temperature)}°C</div>
           <div class="info-item">
             <i class="fas fa-cloud"></i>
-            <strong>Conditions:</strong> ${weather.text}
+            <strong>Conditions:</strong> ${escapeHtml(weather.text)}
           </div>
           <div class="info-item">
             <i class="fas fa-wind"></i>
-            <strong>Vent:</strong> ${w.windspeed} km/h · ${Math.round(w.winddirection)}°
+            <strong>Vent:</strong> ${escapeHtml(w.windspeed)} km/h · ${escapeHtml(Math.round(w.winddirection))}°
           </div>
+          ${todayLine}
           <div class="info-item">
             <i class="fas fa-sun"></i>
-            <strong>Lever:</strong> ${sunrise} · <strong>Coucher:</strong> ${sunset}
+            <strong>Lever:</strong> ${escapeHtml(sunrise)} · <strong>Coucher:</strong> ${escapeHtml(sunset)}
           </div>
+          ${localTime ? `<div class="info-item"><i class="fas fa-globe"></i><strong>Heure locale:</strong> ${escapeHtml(localTime)}</div>` : ""}
+          ${forecast}
           <div class="info-item" style="font-size:0.75rem;color:var(--text-secondary);">
             <i class="fas fa-clock"></i>
-            Mise à jour: ${formatDate(w.time)}
+            Mise à jour: ${escapeHtml(formatDate(w.time))}
           </div>
         `;
 }
@@ -943,7 +1042,7 @@ function formatPopupContent(
   if (aqi != null) {
     const level = getAQILevel(aqi);
     airHTML = `
-            <div class="info-item"><strong>Air:</strong> ${Math.round(aqi)} – ${level.label}</div>
+            <div class="info-item"><i class="fas fa-lungs" aria-hidden="true"></i><strong>Air:</strong> ${Math.round(aqi)} – ${level.label}</div>
           `;
   }
 
@@ -966,16 +1065,11 @@ function formatPopupContent(
             <button class="popup-coords" data-lat="${point.lat}" data-lng="${point.lng}" title="Copier les coordonnées">
               <i class="fas fa-location-dot" aria-hidden="true"></i> ${coords}
             </button>
-            ${city || postal || country ? `<div class="info-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><strong>Lieu:</strong> ${[city, postal, country].filter(Boolean).join(", ")}</div>` : ""}
+            ${city || postal || country ? `<div class="info-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><strong>Lieu:</strong> ${escapeHtml([city, postal, country].filter(Boolean).join(", "))}</div>` : ""}
             ${elevation != null ? `<div class="info-item"><i class="fas fa-mountain" aria-hidden="true"></i><strong>Alt:</strong> ${elevation.toFixed(1)} m</div>` : ""}
-            ${weather ? `<div class="info-item"><i class="fas fa-cloud-sun" aria-hidden="true"></i><strong>Météo:</strong> ${weather.emoji} ${weather.text} ${temp != null ? `(${temp}°C)` : ""}</div>` : ""}
+            ${weather ? `<div class="info-item"><i class="fas fa-cloud-sun" aria-hidden="true"></i><strong>Météo:</strong> ${weather.emoji} ${escapeHtml(weather.text)} ${temp != null ? `(${escapeHtml(temp)}°C)` : ""}</div>` : ""}
             ${airHTML}
             ${noteHtml}
-            <div class="popup-footer">
-              <button class="popup-actions-btn popup-route-btn" data-lat="${point.lat}" data-lng="${point.lng}" title="Itinéraire vers ce point">
-                <i class="fas fa-route" aria-hidden="true"></i> Itinéraire
-              </button>
-            </div>
           </div>
         `;
 }
@@ -995,10 +1089,10 @@ function renderAirQuality(data) {
 
   return `
           <div class="air-badge" style="background:${level.color};">
-            ${level.emoji} AQI ${Math.round(aqi)} — ${level.label}
+            ${level.emoji} AQI ${escapeHtml(Math.round(aqi))} — ${escapeHtml(level.label)}
           </div>
-          ${pm25 != null ? `<div class="info-item"><i class="fas fa-smog"></i><strong>PM2.5:</strong> ${pm25.toFixed(1)} µg/m³</div>` : ""}
-          ${pm10 != null ? `<div class="info-item"><i class="fas fa-cloud"></i><strong>PM10:</strong> ${pm10.toFixed(1)} µg/m³</div>` : ""}
+          ${pm25 != null ? `<div class="info-item"><i class="fas fa-smog"></i><strong>PM2.5:</strong> ${escapeHtml(pm25.toFixed(1))} µg/m³</div>` : ""}
+          ${pm10 != null ? `<div class="info-item"><i class="fas fa-cloud"></i><strong>PM10:</strong> ${escapeHtml(pm10.toFixed(1))} µg/m³</div>` : ""}
           <div class="info-item" style="font-size:0.75rem;color:var(--text-secondary);">
             <i class="fas fa-info-circle"></i>
             Index de qualité de l'air américain (US AQI)
@@ -1177,7 +1271,6 @@ function updatePointsList() {
   attachPointEvents();
   updateCounter();
   updateCollectionsUI();
-  updateRoutingSelects();
 }
 
 function attachPointEvents() {
@@ -1340,29 +1433,6 @@ function attachPointEvents() {
     }
   });
 
-  // Délégation: préparer un itinéraire vers ce point depuis le popup
-  document.addEventListener("click", (e) => {
-    const routeBtn = e.target.closest(".popup-route-btn");
-    if (!routeBtn) return;
-
-    const lat = parseFloat(routeBtn.dataset.lat);
-    const lng = parseFloat(routeBtn.dataset.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-    updateRoutingSelects();
-    const target = points.find(
-      (pt) => pt.lat.toFixed(5) === lat.toFixed(5) && pt.lng.toFixed(5) === lng.toFixed(5),
-    );
-    if (!target) {
-      showToast("Ce point ne peut pas servir de destination", "error");
-      return;
-    }
-
-    routingEnd.value = `${target.lat},${target.lng}`;
-    routingPanel.style.display = "block";
-    showToast(`Destination : ${target.name || "point"}`, "success");
-  });
-
   // Délégation: copier les coordonnées depuis le popup
   document.addEventListener("click", (e) => {
     const coordsBtn = e.target.closest(".popup-coords");
@@ -1484,6 +1554,8 @@ function exportPoints() {
 
     if (format === "csv") {
       exportAsCSV(pointsToExport);
+    } else if (format === "geojson") {
+      exportAsGeoJSON(pointsToExport);
     } else {
       exportAsJSON(pointsToExport);
     }
@@ -1616,6 +1688,50 @@ function exportAsCSV(pointsToExport) {
   showToast(message, "success");
 }
 
+function exportAsGeoJSON(pointsToExport) {
+  const featureCollection = {
+    type: "FeatureCollection",
+    features: pointsToExport.map((p) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+      properties: {
+        name: p.name,
+        note: (p.note || "").trim().substring(0, 1000),
+      },
+    })),
+  };
+
+  const dataBlob = new Blob([JSON.stringify(featureCollection, null, 2)], {
+    type: "application/geo+json;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(dataBlob);
+  const link = document.createElement("a");
+  link.href = url;
+  const collectionName = currentCollectionFilter
+    ? collections.find((c) => c.id === currentCollectionFilter)?.name || "collection"
+    : "all";
+  link.download = `points_${slug(collectionName)}_${new Date().toISOString().split("T")[0]}.geojson`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  showToast(`${pointsToExport.length} point(s) exporté(s) en GeoJSON`, "success");
+}
+
+function geojsonToPoints(featureCollection) {
+  const features = Array.isArray(featureCollection.features) ? featureCollection.features : [];
+  return {
+    points: features
+      .filter((f) => f?.geometry?.type === "Point" && Array.isArray(f.geometry.coordinates))
+      .map((f) => ({
+        name: String(f.properties?.name || f.properties?.title || "Point importé"),
+        lng: f.geometry.coordinates[0],
+        lat: f.geometry.coordinates[1],
+        note: typeof f.properties?.note === "string" ? f.properties.note.substring(0, 1000) : "",
+      })),
+  };
+}
+
 function importPoints() {
   const fileInput = $("import-file-input");
   fileInput.click();
@@ -1633,8 +1749,12 @@ function handleFileImport(event) {
   }
 
   // Vérifier le type de fichier
-  if (!file.name.endsWith(".json") && !file.name.endsWith(".csv")) {
-    showToast("Format non supporté (JSON ou CSV uniquement)", "error");
+  if (
+    !file.name.endsWith(".json") &&
+    !file.name.endsWith(".csv") &&
+    !file.name.endsWith(".geojson")
+  ) {
+    showToast("Format non supporté (JSON, CSV ou GeoJSON uniquement)", "error");
     event.target.value = "";
     return;
   }
@@ -1649,6 +1769,10 @@ function handleFileImport(event) {
         importData = parseCSV(fileContent);
       } else {
         importData = JSON.parse(fileContent);
+      }
+
+      if (importData?.type === "FeatureCollection") {
+        importData = geojsonToPoints(importData);
       }
 
       // Validation robuste
@@ -1828,119 +1952,6 @@ function createMarker(lat, lng, name, collectionId = null, note = "") {
     });
 }
 
-function updateRoutingSelects() {
-  routingStart.innerHTML = '<option value="">Sélectionner le point de départ...</option>';
-  routingEnd.innerHTML = '<option value="">Sélectionner la destination...</option>';
-
-  points.forEach((point, index) => {
-    const optStart = document.createElement("option");
-    optStart.value = `${point.lat},${point.lng}`;
-    optStart.textContent = `${escapeHtml(point.name)} (${formatCoords(point.lat, point.lng)})`;
-    routingStart.appendChild(optStart);
-
-    const optEnd = document.createElement("option");
-    optEnd.value = `${point.lat},${point.lng}`;
-    optEnd.textContent = `${escapeHtml(point.name)} (${formatCoords(point.lat, point.lng)})`;
-    routingEnd.appendChild(optEnd);
-  });
-}
-
-function calculateRoute() {
-  const startVal = routingStart.value;
-  const endVal = routingEnd.value;
-
-  if (!startVal || !endVal) {
-    showToast("Sélectionnez le point de départ et la destination", "error");
-    return;
-  }
-
-  if (startVal === endVal) {
-    showToast("Le départ et la destination ne peuvent pas être identiques", "error");
-    return;
-  }
-
-  const [startLat, startLng] = startVal.split(",").map(parseFloat);
-  const [endLat, endLng] = endVal.split(",").map(parseFloat);
-
-  // Supprimer l'itinéraire précédent s'il existe
-  if (routingControl) {
-    map.removeControl(routingControl);
-  }
-
-  // Créer un nouvel itinéraire
-  routingControl = L.Routing.control({
-    waypoints: [L.latLng(startLat, startLng), L.latLng(endLat, endLng)],
-    routeWhileDragging: true,
-    showAlternatives: false,
-    language: "fr",
-    position: "bottomright",
-    lineOptions: {
-      styles: [
-        {
-          color: "#2563eb",
-          opacity: 0.8,
-          weight: 5,
-          lineCap: "round",
-          lineJoin: "round",
-          dashArray: "none",
-        },
-      ],
-    },
-    altLineOptions: {
-      styles: [
-        {
-          color: "#ccc",
-          opacity: 0.8,
-          weight: 4,
-        },
-      ],
-    },
-    createMarker: function (i, wp) {
-      const colors = ["🟢", "🔴"];
-      return L.marker(wp.latLng, {
-        draggable: false,
-        title: i === 0 ? "Départ" : "Destination",
-      }).bindPopup(colors[i] + " " + (i === 0 ? "Départ" : "Destination"));
-    },
-  }).addTo(map);
-
-  // Ajouter un bouton de fermeture au panneau d'instructions
-  setTimeout(() => {
-    const routingContainer = document.querySelector(".leaflet-routing-container-hideable");
-    if (routingContainer) {
-      // Créer le bouton de fermeture
-      const closeButton = document.createElement("button");
-      closeButton.innerHTML = "✕";
-      closeButton.className = "routing-close-btn";
-      closeButton.title = "Fermer les instructions";
-      closeButton.onclick = clearRoute;
-
-      // Ajouter le bouton au panneau
-      routingContainer.style.position = "relative";
-      routingContainer.appendChild(closeButton);
-    }
-  }, 100);
-
-  // Forcer la langue française pour les instructions
-  if (routingControl && routingControl._router) {
-    routingControl._router.options.language = "fr";
-    routingControl._router.options.units = "metric";
-  }
-
-  routingPanel.style.display = "none";
-  showToast("Itinéraire calculé", "success");
-}
-
-function clearRoute() {
-  if (routingControl) {
-    map.removeControl(routingControl);
-    routingControl = null;
-  }
-  routingPanel.style.display = "none";
-  routingStart.value = "";
-  routingEnd.value = "";
-}
-
 // Event listener pour la recherche et le tri des points
 searchInput.addEventListener("input", debounce(filterPoints, 150));
 sortPointsSelect?.addEventListener("change", updatePointsList);
@@ -1949,15 +1960,6 @@ sortPointsSelect?.addEventListener("change", updatePointsList);
 $("export-btn").addEventListener("click", exportPoints);
 $("import-btn").addEventListener("click", importPoints);
 $("import-file-input").addEventListener("change", handleFileImport);
-
-// Event listener pour le routage
-routingBtn.addEventListener("click", () => {
-  updateRoutingSelects();
-  routingPanel.style.display = routingPanel.style.display === "none" ? "block" : "none";
-});
-
-routingCalculate.addEventListener("click", calculateRoute);
-routingClose.addEventListener("click", clearRoute);
 
 // Event listener pour la recherche d'adresses Nominatim
 addressSearchInput.addEventListener("input", debounce(searchAddress, 250));
@@ -2290,7 +2292,6 @@ window.addEventListener("storage", (e) => {
   updatePointsList();
   updateCollectionSelect();
   updateCollectionsUI();
-  updateRoutingSelects();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -2298,9 +2299,9 @@ document.addEventListener("DOMContentLoaded", () => {
   loadCollections();
   loadPoints();
   openPointFromHash();
+  openFormFromSharedLink();
   updateCollectionsUI();
   updateCollectionSelect();
-  updateRoutingSelects();
   updateNetworkStatus();
 });
 
