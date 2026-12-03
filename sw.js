@@ -11,7 +11,6 @@ const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/map.html",
-  "/carte.html",
   "/apropos.html",
   "/notes.html",
   "/404.html",

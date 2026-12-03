@@ -31,7 +31,6 @@ Site statique personnel hébergé avec [GitHub Pages](https://pages.github.com/)
 index.html          accueil
 map.html            application carte (outil principal)
 notes.html          éditeur de notes Markdown
-carte.html          page d'information de la carte
 apropos.html        à propos
 404.html            page introuvable
 manifest.webmanifest  manifeste PWA
