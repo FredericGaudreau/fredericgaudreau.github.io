@@ -811,7 +811,7 @@ async function fetchData(url, cacheKey, validator) {
 
 const getWeatherData = (lat, lng) =>
   fetchData(
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=sunrise,sunset&timezone=auto`,
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=sunrise,sunset,weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=4&timezone=auto`,
     `weather_${lat.toFixed(4)}_${lng.toFixed(4)}`,
     (d) => validateData(d, ["current_weather"]),
   );
@@ -850,6 +850,47 @@ function renderWeather(data) {
   const sunrise = data.daily?.sunrise?.[0] ? formatTime(data.daily.sunrise[0]) : "N/A";
   const sunset = data.daily?.sunset?.[0] ? formatTime(data.daily.sunset[0]) : "N/A";
 
+  const localTime = Number.isFinite(data.utc_offset_seconds)
+    ? new Date(Date.now() + data.utc_offset_seconds * 1000).toLocaleTimeString("fr-CA", {
+        timeZone: "UTC",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+
+  const daily = data.daily;
+  const todayParts = [
+    Number.isFinite(daily?.temperature_2m_max?.[0])
+      ? `max ${Math.round(daily.temperature_2m_max[0])}°`
+      : null,
+    Number.isFinite(daily?.temperature_2m_min?.[0])
+      ? `min ${Math.round(daily.temperature_2m_min[0])}°`
+      : null,
+    Number.isFinite(daily?.precipitation_sum?.[0])
+      ? `${daily.precipitation_sum[0]} mm de pluie`
+      : null,
+  ].filter(Boolean);
+  const todayLine = todayParts.length
+    ? `<div class="info-item"><i class="fas fa-temperature-half"></i><strong>Aujourd'hui:</strong> ${todayParts.join(" · ")}</div>`
+    : "";
+
+  const forecast =
+    daily?.time?.length > 1
+      ? `<div class="forecast-row">${daily.time
+          .slice(1, 4)
+          .map((day, idx) => {
+            const i = idx + 1;
+            const weekday = new Date(`${day}T12:00:00`).toLocaleDateString("fr-CA", {
+              weekday: "short",
+            });
+            const dayWeather = getWeather(daily.weathercode?.[i]);
+            const max = daily.temperature_2m_max?.[i];
+            const min = daily.temperature_2m_min?.[i];
+            return `<div class="forecast-day"><span class="forecast-weekday">${escapeHtml(weekday)}</span><span class="forecast-emoji">${dayWeather.emoji}</span><span class="forecast-temp">${Number.isFinite(max) ? `${Math.round(max)}°` : "–"} / ${Number.isFinite(min) ? `${Math.round(min)}°` : "–"}</span></div>`;
+          })
+          .join("")}</div>`
+      : "";
+
   return `
           <div class="weather-badge">${weather.emoji} ${w.temperature}°C</div>
           <div class="info-item">
@@ -860,10 +901,13 @@ function renderWeather(data) {
             <i class="fas fa-wind"></i>
             <strong>Vent:</strong> ${w.windspeed} km/h · ${Math.round(w.winddirection)}°
           </div>
+          ${todayLine}
           <div class="info-item">
             <i class="fas fa-sun"></i>
             <strong>Lever:</strong> ${sunrise} · <strong>Coucher:</strong> ${sunset}
           </div>
+          ${localTime ? `<div class="info-item"><i class="fas fa-globe"></i><strong>Heure locale:</strong> ${localTime}</div>` : ""}
+          ${forecast}
           <div class="info-item" style="font-size:0.75rem;color:var(--text-secondary);">
             <i class="fas fa-clock"></i>
             Mise à jour: ${formatDate(w.time)}
