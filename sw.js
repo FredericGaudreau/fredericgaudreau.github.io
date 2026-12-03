@@ -259,6 +259,9 @@ self.addEventListener("fetch", (event) => {
     "tile.opentopomap.org",
     "tile-cyclosm.openstreetmap.fr",
     "tile.waymarkedtrails.org",
+    "tiles.openrailwaymap.org",
+    "www.opensnowmap.org",
+    "tiles.openseamap.org",
     "server.arcgisonline.com",
   ];
 

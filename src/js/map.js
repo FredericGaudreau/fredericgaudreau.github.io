@@ -180,6 +180,26 @@ const overlayLayers = {
     attribution: "© waymarkedtrails.org (CC BY-SA 3.0) | © OpenStreetMap contributors",
     opacity: 0.8,
   }),
+  Cyclisme: L.tileLayer("https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© waymarkedtrails.org (CC BY-SA 3.0) | © OpenStreetMap contributors",
+    opacity: 0.8,
+  }),
+  Trains: L.tileLayer("https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "© OpenRailwayMap | © OpenStreetMap contributors",
+    opacity: 0.85,
+  }),
+  Ski: L.tileLayer("https://www.opensnowmap.org/pistes/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© OpenSnowMap.org | © OpenStreetMap contributors",
+    opacity: 0.8,
+  }),
+  Nautique: L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© OpenSeaMap | © OpenStreetMap contributors",
+    opacity: 0.9,
+  }),
 };
 L.control.layers(baseLayers, overlayLayers, { position: "bottomright" }).addTo(map);
 L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
