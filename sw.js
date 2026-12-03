@@ -257,6 +257,8 @@ self.addEventListener("fetch", (event) => {
     "unpkg.com",
     "tile.openstreetmap.org",
     "tile.opentopomap.org",
+    "tile-cyclosm.openstreetmap.fr",
+    "tile.waymarkedtrails.org",
     "server.arcgisonline.com",
   ];
 

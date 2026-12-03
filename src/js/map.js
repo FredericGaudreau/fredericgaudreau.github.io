@@ -164,8 +164,24 @@ const baseLayers = {
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     { maxZoom: 19 },
   ),
+  Vélo: L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", {
+    maxZoom: 20,
+    attribution: "© CyclOSM | © OpenStreetMap contributors",
+  }),
 };
-L.control.layers(baseLayers, null, { position: "bottomright" }).addTo(map);
+
+const overlayLayers = {
+  "Relief ombré": L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "Tuiles © Esri", opacity: 0.6 },
+  ),
+  Randonnée: L.tileLayer("https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© waymarkedtrails.org (CC BY-SA 3.0) | © OpenStreetMap contributors",
+    opacity: 0.8,
+  }),
+};
+L.control.layers(baseLayers, overlayLayers, { position: "bottomright" }).addTo(map);
 
 const points = [];
 let collections = [];
