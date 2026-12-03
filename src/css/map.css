@@ -458,10 +458,6 @@ body {
 }
 
 #cursor-coords {
-  position: fixed;
-  left: 0.75rem;
-  bottom: 2.75rem;
-  z-index: 1000;
   padding: 0.2rem 0.6rem;
   background: var(--bg-glass);
   border: 1px solid var(--border);
@@ -889,7 +885,13 @@ body {
   left: 1rem;
   z-index: 999;
   display: flex;
+  align-items: center;
   gap: 0.75rem;
+}
+
+.leaflet-bottom.leaflet-left .leaflet-control-scale {
+  margin-left: 11.25rem;
+  margin-bottom: 1rem;
 }
 
 .round-btn {
@@ -1613,6 +1615,11 @@ body {
 
   #footer {
     gap: 0.5rem;
+  }
+
+  .leaflet-bottom.leaflet-left .leaflet-control-scale {
+    margin-left: 9.75rem;
+    margin-bottom: 1rem;
   }
 
   #collections-dropdown {

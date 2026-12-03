@@ -10,10 +10,10 @@
   grid-template-columns: 260px 1fr;
   height: calc(100dvh - 8.25rem);
   min-height: 24rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 12px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--color-neutral-50);
 }
 
 :fullscreen #notes-app {
@@ -23,16 +23,16 @@
 
 .notes-sidebar-footer {
   padding: 0.6rem 1rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-neutral-200);
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--color-neutral-500);
 }
 
 #notes-sidebar {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-right: 1px solid var(--color-neutral-200);
+  background: var(--color-neutral-100);
 }
 
 .sidebar-header {
@@ -40,7 +40,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-neutral-200);
 }
 
 .sidebar-header h2 {
@@ -48,30 +48,30 @@
 }
 
 #notes-search {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 8px;
   padding: 0.4rem 0.6rem;
   margin: 0.5rem;
   font: inherit;
   font-size: 0.85rem;
-  color: #0f172a;
-  background: #ffffff;
+  color: var(--color-neutral-900);
+  background: var(--color-neutral-50);
 }
 
 #notes-search:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: var(--color-primary);
 }
 
 #sort-notes {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   border-radius: 8px;
   padding: 0.4rem 0.4rem;
   margin: 0 0.5rem 0.25rem;
   font: inherit;
   font-size: 0.8rem;
-  color: #0f172a;
-  background: #ffffff;
+  color: var(--color-neutral-900);
+  background: var(--color-neutral-50);
   cursor: pointer;
 }
 
@@ -99,16 +99,16 @@
   text-align: left;
   cursor: pointer;
   font: inherit;
-  color: #0f172a;
+  color: var(--color-neutral-900);
 }
 
 .note-select:hover {
-  background: #eef2f7;
+  background: var(--color-neutral-100);
 }
 
 .note-item.active .note-select {
   background: rgba(37, 99, 235, 0.1);
-  color: #2563eb;
+  color: var(--color-primary);
 }
 
 .note-item-title {
@@ -120,12 +120,12 @@
 
 .note-item-date {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--color-neutral-500);
 }
 
 .note-item-empty {
   padding: 0.75rem;
-  color: #64748b;
+  color: var(--color-neutral-500);
   font-size: 0.85rem;
 }
 
@@ -141,7 +141,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-neutral-200);
 }
 
 #note-title {
@@ -151,7 +151,7 @@
   background: none;
   font: inherit;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-neutral-900);
 }
 
 #note-title:focus {
@@ -176,8 +176,8 @@
   flex-direction: column;
   min-width: 220px;
   padding: 0.35rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-neutral-50);
+  border: 1px solid var(--color-neutral-200);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
@@ -198,13 +198,13 @@
   text-align: left;
   font: inherit;
   font-size: 0.85rem;
-  color: #0f172a;
+  color: var(--color-neutral-900);
   cursor: pointer;
 }
 
 #export-menu button:hover {
-  background: #eef2f7;
-  color: #2563eb;
+  background: var(--color-neutral-100);
+  color: var(--color-primary);
 }
 
 .tool-btn {
@@ -216,17 +216,17 @@
   border: none;
   border-radius: 8px;
   background: none;
-  color: #64748b;
+  color: var(--color-neutral-500);
   cursor: pointer;
 }
 
 .tool-btn:hover {
-  background: #eef2f7;
-  color: #2563eb;
+  background: var(--color-neutral-100);
+  color: var(--color-primary);
 }
 
 .tool-btn:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -244,7 +244,7 @@
   align-items: center;
   gap: 0.15rem;
   padding: 0.15rem 0.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-neutral-200);
 }
 
 .format-bar .tool-btn {
@@ -279,8 +279,8 @@
   right: 0.9rem;
   z-index: 5;
   display: none;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e2e8f0;
+  background: var(--color-neutral-100);
+  border: 1px solid var(--color-neutral-200);
 }
 
 #close-preview:hover {
@@ -294,12 +294,13 @@
 
 #markdown-input {
   border: none;
+  background: var(--color-neutral-50);
   padding: 1rem 1.25rem;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 0.9rem;
   line-height: 1.6;
   resize: none;
-  color: #0f172a;
+  color: var(--color-neutral-900);
 }
 
 #markdown-input:focus {
@@ -309,8 +310,8 @@
 .markdown-body {
   padding: 1rem 1.5rem;
   overflow-y: auto;
-  border-left: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-left: 1px solid var(--color-neutral-200);
+  background: var(--color-neutral-100);
 }
 
 .markdown-body h1,
@@ -337,7 +338,7 @@
 
 .markdown-body p {
   margin: 0.5rem 0;
-  color: #0f172a;
+  color: var(--color-neutral-900);
 }
 
 .markdown-body ul,
@@ -353,17 +354,17 @@
 .markdown-body blockquote {
   margin: 0.75rem 0;
   padding: 0.5rem 1rem;
-  border-left: 4px solid #2563eb;
+  border-left: 4px solid var(--color-primary);
   background: rgba(37, 99, 235, 0.05);
   border-radius: 0 8px 8px 0;
-  color: #334155;
+  color: var(--color-neutral-700);
 }
 
 .markdown-body pre {
   margin: 0.75rem 0;
   padding: 0.85rem 1rem;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--color-neutral-900);
+  color: var(--color-neutral-50);
   border-radius: 8px;
   overflow-x: auto;
 }
@@ -375,7 +376,7 @@
 }
 
 .markdown-body code {
-  background: rgba(15, 23, 42, 0.08);
+  background: var(--color-neutral-200);
   border-radius: 4px;
   padding: 0.1rem 0.35rem;
   font-size: 0.85em;
@@ -389,7 +390,7 @@
 
 .markdown-body hr {
   border: none;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-neutral-200);
   margin: 1.25rem 0;
 }
 
@@ -404,18 +405,18 @@
 
 .markdown-body th,
 .markdown-body td {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-neutral-200);
   padding: 0.4rem 0.7rem;
   text-align: left;
 }
 
 .markdown-body th {
-  background: #eff6ff;
+  background: var(--color-neutral-100);
   font-weight: 600;
 }
 
 .markdown-body a {
-  color: #2563eb;
+  color: var(--color-primary);
 }
 
 .task-list {
@@ -428,18 +429,18 @@
   width: 0.85rem;
   height: 0.85rem;
   margin-right: 0.4rem;
-  border: 2px solid #94a3b8;
+  border: 2px solid var(--color-neutral-400);
   border-radius: 4px;
   vertical-align: middle;
 }
 
 .task.done .checkbox {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 .task.done {
-  color: #64748b;
+  color: var(--color-neutral-500);
   text-decoration: line-through;
 }
 
@@ -448,7 +449,7 @@
 }
 
 .markdown-body .task:hover .checkbox {
-  border-color: #2563eb;
+  border-color: var(--color-primary);
 }
 
 .statusbar {
@@ -457,9 +458,9 @@
   gap: 1.25rem;
   overflow: hidden;
   padding: 0.4rem 1rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-neutral-200);
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--color-neutral-500);
 }
 
 .note-dates {
@@ -477,13 +478,13 @@
   gap: 0.4rem;
   padding: 0.5rem 1rem;
   background: rgba(37, 99, 235, 0.08);
-  color: #1e40af;
+  color: var(--color-primary-dark);
   font-size: 0.85rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-neutral-200);
 }
 
 #linked-banner a {
-  color: #2563eb;
+  color: var(--color-primary);
 }
 
 body.linked-mode #notes-sidebar {
@@ -522,7 +523,7 @@ body.linked-mode #notes-app {
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: #f8fafc;
+    background: var(--color-neutral-100);
   }
 
   body.show-sidebar #notes-sidebar {
