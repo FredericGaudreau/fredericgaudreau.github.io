@@ -37,6 +37,7 @@
   <body>
     <main id="main">
       <div id="map"></div>
+      <div id="cursor-coords" aria-hidden="true"></div>
       <noscript>
         <p class="error-msg" style="margin: 1rem">
           La carte nécessite JavaScript. Activez-le pour utiliser cet outil.
@@ -193,6 +194,15 @@
               <input type="radio" name="export-format" value="csv" style="vertical-align: middle" />
               CSV (format tableur, compatible Excel)
             </label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer">
+              <input
+                type="radio"
+                name="export-format"
+                value="geojson"
+                style="vertical-align: middle"
+              />
+              GeoJSON (interopérable, QGIS, Google Earth)
+            </label>
           </div>
           <div class="modal-buttons">
             <button id="export-cancel" class="btn-secondary">Annuler</button>
@@ -326,7 +336,12 @@
       </section>
 
       <!-- Input caché pour l'import -->
-      <input type="file" id="import-file-input" accept=".json,.csv" style="display: none" />
+      <input
+        type="file"
+        id="import-file-input"
+        accept=".json,.csv,.geojson"
+        style="display: none"
+      />
 
       <!-- Toast container -->
       <div id="toast-container"></div>

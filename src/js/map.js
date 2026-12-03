@@ -182,6 +182,15 @@ const overlayLayers = {
   }),
 };
 L.control.layers(baseLayers, overlayLayers, { position: "bottomright" }).addTo(map);
+L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
+
+const cursorCoords = document.getElementById("cursor-coords");
+map.on("mousemove", (e) => {
+  if (cursorCoords) cursorCoords.textContent = formatCoords(e.latlng.lat, e.latlng.lng);
+});
+map.on("mouseout", () => {
+  if (cursorCoords) cursorCoords.textContent = "";
+});
 
 const points = [];
 let collections = [];
@@ -1525,6 +1534,8 @@ function exportPoints() {
 
     if (format === "csv") {
       exportAsCSV(pointsToExport);
+    } else if (format === "geojson") {
+      exportAsGeoJSON(pointsToExport);
     } else {
       exportAsJSON(pointsToExport);
     }
@@ -1657,6 +1668,50 @@ function exportAsCSV(pointsToExport) {
   showToast(message, "success");
 }
 
+function exportAsGeoJSON(pointsToExport) {
+  const featureCollection = {
+    type: "FeatureCollection",
+    features: pointsToExport.map((p) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+      properties: {
+        name: p.name,
+        note: (p.note || "").trim().substring(0, 1000),
+      },
+    })),
+  };
+
+  const dataBlob = new Blob([JSON.stringify(featureCollection, null, 2)], {
+    type: "application/geo+json;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(dataBlob);
+  const link = document.createElement("a");
+  link.href = url;
+  const collectionName = currentCollectionFilter
+    ? collections.find((c) => c.id === currentCollectionFilter)?.name || "collection"
+    : "all";
+  link.download = `points_${slug(collectionName)}_${new Date().toISOString().split("T")[0]}.geojson`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  showToast(`${pointsToExport.length} point(s) exporté(s) en GeoJSON`, "success");
+}
+
+function geojsonToPoints(featureCollection) {
+  const features = Array.isArray(featureCollection.features) ? featureCollection.features : [];
+  return {
+    points: features
+      .filter((f) => f?.geometry?.type === "Point" && Array.isArray(f.geometry.coordinates))
+      .map((f) => ({
+        name: String(f.properties?.name || f.properties?.title || "Point importé"),
+        lng: f.geometry.coordinates[0],
+        lat: f.geometry.coordinates[1],
+        note: typeof f.properties?.note === "string" ? f.properties.note.substring(0, 1000) : "",
+      })),
+  };
+}
+
 function importPoints() {
   const fileInput = $("import-file-input");
   fileInput.click();
@@ -1674,8 +1729,12 @@ function handleFileImport(event) {
   }
 
   // Vérifier le type de fichier
-  if (!file.name.endsWith(".json") && !file.name.endsWith(".csv")) {
-    showToast("Format non supporté (JSON ou CSV uniquement)", "error");
+  if (
+    !file.name.endsWith(".json") &&
+    !file.name.endsWith(".csv") &&
+    !file.name.endsWith(".geojson")
+  ) {
+    showToast("Format non supporté (JSON, CSV ou GeoJSON uniquement)", "error");
     event.target.value = "";
     return;
   }
@@ -1690,6 +1749,10 @@ function handleFileImport(event) {
         importData = parseCSV(fileContent);
       } else {
         importData = JSON.parse(fileContent);
+      }
+
+      if (importData?.type === "FeatureCollection") {
+        importData = geojsonToPoints(importData);
       }
 
       // Validation robuste

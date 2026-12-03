@@ -6,7 +6,7 @@ Site statique personnel hébergé avec [GitHub Pages](https://pages.github.com/)
 
 ## Outils
 
-- **Carte** ([`map.html`](map.html)) — carte interactive Leaflet : points d'intérêt avec collections, 4 fonds de carte + couches superposables (relief ombré, randonnée), météo et prévisions à 3 jours, altitude, qualité de l'air, recherche d'adresse, partage par URL et export JSON/CSV/Markdown
+- **Carte** ([`map.html`](map.html)) — carte interactive Leaflet : points d'intérêt avec collections, 4 fonds de carte + couches superposables (relief ombré, randonnée), météo et prévisions à 3 jours, altitude, qualité de l'air, recherche d'adresse, partage par URL et export/import JSON, CSV et GeoJSON
 - **Notes** ([`notes.html`](notes.html)) — éditeur Markdown avec rendu en direct, barre de format (gras, listes, tâches, tableaux…), liens externes, import `.md`, lié aux points de la carte, recherche, export `.md` (note unique ou tout) et sauvegarde/restauration JSON
 - Parseur Markdown partagé sans dépendance ([`src/js/markdown.js`](src/js/markdown.js))
 
