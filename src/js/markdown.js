@@ -1,7 +1,7 @@
 "use strict";
 
 function escapeHtml(str) {
-  return str.replace(
+  return String(str).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );

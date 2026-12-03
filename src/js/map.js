@@ -916,7 +916,7 @@ function renderWeather(data) {
       : null,
   ].filter(Boolean);
   const todayLine = todayParts.length
-    ? `<div class="info-item"><i class="fas fa-temperature-half"></i><strong>Aujourd'hui:</strong> ${todayParts.join(" · ")}</div>`
+    ? `<div class="info-item"><i class="fas fa-temperature-half"></i><strong>Aujourd'hui:</strong> ${escapeHtml(todayParts.join(" · "))}</div>`
     : "";
 
   const forecast =
@@ -931,31 +931,31 @@ function renderWeather(data) {
             const dayWeather = getWeather(daily.weathercode?.[i]);
             const max = daily.temperature_2m_max?.[i];
             const min = daily.temperature_2m_min?.[i];
-            return `<div class="forecast-day"><span class="forecast-weekday">${escapeHtml(weekday)}</span><span class="forecast-emoji">${dayWeather.emoji}</span><span class="forecast-temp">${Number.isFinite(max) ? `${Math.round(max)}°` : "–"} / ${Number.isFinite(min) ? `${Math.round(min)}°` : "–"}</span></div>`;
+            return `<div class="forecast-day"><span class="forecast-weekday">${escapeHtml(weekday)}</span><span class="forecast-emoji">${dayWeather.emoji}</span><span class="forecast-temp">${Number.isFinite(max) ? `${escapeHtml(Math.round(max))}°` : "–"} / ${Number.isFinite(min) ? `${escapeHtml(Math.round(min))}°` : "–"}</span></div>`;
           })
           .join("")}</div>`
       : "";
 
   return `
-          <div class="weather-badge">${weather.emoji} ${w.temperature}°C</div>
+          <div class="weather-badge">${weather.emoji} ${escapeHtml(w.temperature)}°C</div>
           <div class="info-item">
             <i class="fas fa-cloud"></i>
-            <strong>Conditions:</strong> ${weather.text}
+            <strong>Conditions:</strong> ${escapeHtml(weather.text)}
           </div>
           <div class="info-item">
             <i class="fas fa-wind"></i>
-            <strong>Vent:</strong> ${w.windspeed} km/h · ${Math.round(w.winddirection)}°
+            <strong>Vent:</strong> ${escapeHtml(w.windspeed)} km/h · ${escapeHtml(Math.round(w.winddirection))}°
           </div>
           ${todayLine}
           <div class="info-item">
             <i class="fas fa-sun"></i>
-            <strong>Lever:</strong> ${sunrise} · <strong>Coucher:</strong> ${sunset}
+            <strong>Lever:</strong> ${escapeHtml(sunrise)} · <strong>Coucher:</strong> ${escapeHtml(sunset)}
           </div>
-          ${localTime ? `<div class="info-item"><i class="fas fa-globe"></i><strong>Heure locale:</strong> ${localTime}</div>` : ""}
+          ${localTime ? `<div class="info-item"><i class="fas fa-globe"></i><strong>Heure locale:</strong> ${escapeHtml(localTime)}</div>` : ""}
           ${forecast}
           <div class="info-item" style="font-size:0.75rem;color:var(--text-secondary);">
             <i class="fas fa-clock"></i>
-            Mise à jour: ${formatDate(w.time)}
+            Mise à jour: ${escapeHtml(formatDate(w.time))}
           </div>
         `;
 }
@@ -1065,9 +1065,9 @@ function formatPopupContent(
             <button class="popup-coords" data-lat="${point.lat}" data-lng="${point.lng}" title="Copier les coordonnées">
               <i class="fas fa-location-dot" aria-hidden="true"></i> ${coords}
             </button>
-            ${city || postal || country ? `<div class="info-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><strong>Lieu:</strong> ${[city, postal, country].filter(Boolean).join(", ")}</div>` : ""}
+            ${city || postal || country ? `<div class="info-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><strong>Lieu:</strong> ${escapeHtml([city, postal, country].filter(Boolean).join(", "))}</div>` : ""}
             ${elevation != null ? `<div class="info-item"><i class="fas fa-mountain" aria-hidden="true"></i><strong>Alt:</strong> ${elevation.toFixed(1)} m</div>` : ""}
-            ${weather ? `<div class="info-item"><i class="fas fa-cloud-sun" aria-hidden="true"></i><strong>Météo:</strong> ${weather.emoji} ${weather.text} ${temp != null ? `(${temp}°C)` : ""}</div>` : ""}
+            ${weather ? `<div class="info-item"><i class="fas fa-cloud-sun" aria-hidden="true"></i><strong>Météo:</strong> ${weather.emoji} ${escapeHtml(weather.text)} ${temp != null ? `(${escapeHtml(temp)}°C)` : ""}</div>` : ""}
             ${airHTML}
             ${noteHtml}
           </div>
@@ -1089,10 +1089,10 @@ function renderAirQuality(data) {
 
   return `
           <div class="air-badge" style="background:${level.color};">
-            ${level.emoji} AQI ${Math.round(aqi)} — ${level.label}
+            ${level.emoji} AQI ${escapeHtml(Math.round(aqi))} — ${escapeHtml(level.label)}
           </div>
-          ${pm25 != null ? `<div class="info-item"><i class="fas fa-smog"></i><strong>PM2.5:</strong> ${pm25.toFixed(1)} µg/m³</div>` : ""}
-          ${pm10 != null ? `<div class="info-item"><i class="fas fa-cloud"></i><strong>PM10:</strong> ${pm10.toFixed(1)} µg/m³</div>` : ""}
+          ${pm25 != null ? `<div class="info-item"><i class="fas fa-smog"></i><strong>PM2.5:</strong> ${escapeHtml(pm25.toFixed(1))} µg/m³</div>` : ""}
+          ${pm10 != null ? `<div class="info-item"><i class="fas fa-cloud"></i><strong>PM10:</strong> ${escapeHtml(pm10.toFixed(1))} µg/m³</div>` : ""}
           <div class="info-item" style="font-size:0.75rem;color:var(--text-secondary);">
             <i class="fas fa-info-circle"></i>
             Index de qualité de l'air américain (US AQI)
