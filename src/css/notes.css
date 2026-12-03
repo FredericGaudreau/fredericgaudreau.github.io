@@ -530,8 +530,8 @@ body.linked-mode #notes-app {
 
 #about-btn {
   position: fixed;
-  bottom: 2.9rem;
-  left: 1rem;
+  bottom: 3.25rem;
+  left: 1.5rem;
   z-index: 1001;
 }
 
@@ -554,6 +554,8 @@ body.linked-mode #notes-app {
 .modal-content {
   background: var(--color-neutral-50);
   color: var(--color-neutral-900);
+  border: 1px solid var(--color-neutral-300);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   border-radius: 16px;
   padding: 2rem;
   max-width: 400px;
