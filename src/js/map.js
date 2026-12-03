@@ -1042,7 +1042,7 @@ function formatPopupContent(
   if (aqi != null) {
     const level = getAQILevel(aqi);
     airHTML = `
-            <div class="info-item"><strong>Air:</strong> ${Math.round(aqi)} – ${level.label}</div>
+            <div class="info-item"><i class="fas fa-lungs" aria-hidden="true"></i><strong>Air:</strong> ${Math.round(aqi)} – ${level.label}</div>
           `;
   }
 

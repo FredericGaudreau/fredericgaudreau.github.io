@@ -34,7 +34,6 @@
     <title>Notes - Frédéric Gaudreau</title>
   </head>
   <body data-page="notes">
-    <div id="header"></div>
     <main class="notes-main">
       <div id="notes-app">
         <aside id="notes-sidebar" aria-label="Liste des notes">
@@ -329,7 +328,40 @@
       </div>
     </main>
     <div id="print-area" aria-hidden="true"></div>
-    <div id="footer"></div>
+    <button
+      id="about-btn"
+      type="button"
+      class="round-btn"
+      title="À propos"
+      aria-label="À propos"
+    >
+      ?
+    </button>
+    <div
+      id="about-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-modal-title"
+      style="display: none"
+    >
+      <div class="modal-content">
+        <h3 id="about-modal-title">À propos des notes</h3>
+        <p>Éditeur de notes en Markdown avec aperçu en direct.</p>
+        <ul>
+          <li>Barre de formatage : titres, listes, tâches, tableaux</li>
+          <li>Aperçu en direct, compteur de mots et temps de lecture</li>
+          <li>Import/export JSON et Markdown, impression PDF</li>
+        </ul>
+        <p class="about-modal-note">
+          Les notes sont sauvegardées dans votre navigateur seulement — aucune donnée ne quitte
+          votre appareil. Fonctionne hors ligne avec les données mises en cache.
+        </p>
+        <div class="modal-buttons">
+          <button id="about-close" class="btn btn-primary">Fermer</button>
+        </div>
+      </div>
+    </div>
     <input type="file" id="import-notes-input" accept=".json,application/json" hidden />
     <input
       type="file"
@@ -337,8 +369,7 @@
       accept=".md,.markdown,.txt,text/markdown,text/plain"
       hidden
     />
-    <script src="/src/js/index.js" defer></script>
-    <script src="/src/js/markdown.js" defer></script>
-    <script src="/src/js/notes.js" defer></script>
+    <script src="src/js/markdown.js" defer></script>
+    <script src="src/js/notes.js" defer></script>
   </body>
 </html>

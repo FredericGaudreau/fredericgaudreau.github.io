@@ -906,3 +906,21 @@ loadNotes();
 if (!initLinkedMode()) {
   selectNote(notes.length > 0 ? [...notes].sort((a, b) => b.updatedAt - a.updatedAt)[0].id : null);
 }
+
+const aboutBtn = $("about-btn");
+const aboutModal = $("about-modal");
+const aboutClose = $("about-close");
+
+aboutBtn.addEventListener("click", () => {
+  aboutModal.style.display = "flex";
+});
+
+aboutClose.addEventListener("click", () => {
+  aboutModal.style.display = "none";
+});
+
+aboutModal.addEventListener("click", (e) => {
+  if (e.target === aboutModal) {
+    aboutModal.style.display = "none";
+  }
+});
