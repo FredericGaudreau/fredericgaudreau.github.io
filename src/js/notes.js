@@ -787,9 +787,31 @@ $("copy-html-btn").addEventListener("click", () => {
   toggleExportMenu(false);
   copyRenderedHtml();
 });
+function printNote() {
+  const note = currentNote();
+  const title = linkedPoint
+    ? linkedPoint.name || "Sans nom"
+    : note
+      ? noteTitle(note)
+      : "Sans titre";
+  const meta = linkedPoint
+    ? `Note du point « ${linkedPoint.name || "Sans nom"} » — ${new Date().toLocaleDateString("fr-CA")}`
+    : note
+      ? `Créée le ${new Date(note.createdAt).toLocaleDateString("fr-CA")} · Modifiée le ${new Date(
+          note.updatedAt,
+        ).toLocaleDateString("fr-CA")}`
+      : "";
+  const area = $("print-area");
+  area.innerHTML =
+    `<header class="print-header"><h1>${escapeHtml(title)}</h1>` +
+    (meta ? `<p class="print-meta">${escapeHtml(meta)}</p>` : "") +
+    `</header><div class="markdown-body print-content">${renderMarkdown(markdownInput.value)}</div>`;
+  window.print();
+}
+
 $("print-btn").addEventListener("click", () => {
   toggleExportMenu(false);
-  window.print();
+  printNote();
 });
 $("spellcheck-btn").addEventListener("click", toggleSpellcheck);
 importNotesInput.addEventListener("change", () => {

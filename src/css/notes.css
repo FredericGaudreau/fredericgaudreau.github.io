@@ -546,42 +546,137 @@ body.linked-mode #notes-app {
   }
 }
 
+#print-area {
+  display: none;
+}
+
 @media print {
-  header,
-  footer,
-  .toolbar-actions,
-  .format-bar,
-  .statusbar,
-  #linked-banner,
-  #notes-sidebar,
-  #notes-sidebar-toggle,
-  #close-preview,
-  #markdown-input {
+  @page {
+    margin: 1.75cm;
+  }
+
+  body > :not(#print-area) {
     display: none !important;
   }
 
-  .notes-main {
-    max-width: none;
-    padding: 0;
+  #print-area {
+    display: block !important;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.5;
   }
 
-  #notes-app {
-    display: block;
-    height: auto;
-    border: none;
+  .print-header {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #000;
+  }
+
+  .print-header h1 {
+    margin: 0 0 0.25rem;
+    font-size: 20pt;
+    line-height: 1.2;
+  }
+
+  .print-meta {
+    margin: 0;
+    font-size: 9pt;
+    color: #444;
+  }
+
+  .print-content {
+    padding: 0;
+    background: none;
+    border-left: none;
+  }
+
+  .print-content a {
+    color: #000;
+  }
+
+  .print-content a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: #444;
+    word-break: break-all;
+  }
+
+  .print-content pre {
+    background: none;
+    color: #000;
+    border: 1px solid #999;
+    border-radius: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .print-content pre code,
+  .print-content code {
+    background: none;
+    color: #000;
     border-radius: 0;
   }
 
-  .editor-area,
-  #editor-panes {
-    display: block;
-    grid-template-columns: 1fr;
+  .print-content blockquote {
+    border-left-color: #666;
+    background: none;
+    color: #000;
   }
 
-  #markdown-preview {
-    border-left: none;
-    display: block !important;
-    overflow: visible;
-    height: auto;
+  .print-content .task .checkbox {
+    border-color: #000;
+  }
+
+  .print-content .task.done .checkbox {
+    position: relative;
+    background: none;
+    border-color: #000;
+  }
+
+  .print-content .task.done .checkbox::after {
+    content: "\2713";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    line-height: 1;
+    color: #000;
+  }
+
+  .print-content .task.done {
+    color: #000;
+  }
+
+  .print-content table {
+    display: table;
+    width: 100%;
+  }
+
+  .print-content th,
+  .print-content td {
+    border-color: #666;
+  }
+
+  .print-content th {
+    background: none;
+  }
+
+  .print-content h1,
+  .print-content h2,
+  .print-content h3,
+  .print-content h4,
+  .print-content h5,
+  .print-content h6 {
+    break-after: avoid;
+  }
+
+  .print-content pre,
+  .print-content blockquote,
+  .print-content table,
+  .print-content li,
+  .print-content img {
+    break-inside: avoid;
   }
 }
